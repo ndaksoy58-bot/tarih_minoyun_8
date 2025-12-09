@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerileme Dönemi - Boşluk Doldurma</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body{font-family:system-ui;background:#eef2f3;margin:0;padding:20px}
+    h1{text-align:center;margin-bottom:5px}
+    p.desc{text-align:center;font-size:.95rem;margin-top:0}
+    .card{max-width:720px;margin:20px auto;background:#fff;border-radius:12px;
+          box-shadow:0 2px 6px rgba(0,0,0,.1);padding:16px}
+    .q-text{font-weight:600;margin-bottom:10px}
+    .options button{display:block;width:100%;margin-bottom:6px;padding:8px 10px;
+                    border-radius:8px;border:1px solid #c8b9a1;background:#f9f3e8;
+                    text-align:left;cursor:pointer;font-size:.95rem}
+    .options button:hover{background:#f1e3d3}
+    .correct{background:#c7e8c4!important;border-color:#6ea86d!important}
+    .wrong{background:#f6b2a8!important;border-color:#d46a5f!important}
+    #nextBtn{margin-top:8px;padding:8px 12px;border-radius:8px;border:1px solid #c8b9a1;
+             background:#f9f3e8;cursor:pointer}
+  </style>
+</head>
+<body>
+<h1>Gerileme Dönemi - Boşlukları Doldur</h1>
+<p class="desc">Cümledeki boşluğa uygun kavramı seç. Sonunda puanını ve altınını göreceksin.</p>
+
+<div class="card">
+  <div id="qText" class="q-text"></div>
+  <div id="opt" class="options"></div>
+  <button id="nextBtn">Sonraki</button>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "1711'de Osmanlı ile Rusya arasında imzalanan _____ Antlaşması ile Azak Kalesi Osmanlı'ya verilmiş ve kaybedilen toprakları geri alma umudu doğmuştur.",
+    options: ["Pasarofça","Prut","Belgrad"],
+    answer: 1
+  },
+  {
+    text: "1718'de Avusturya ile imzalanan _____ Antlaşması ile Batı'nın üstünlüğü kabul edilmiş ve Lale Devri başlamıştır.",
+    options: ["Küçük Kaynarca","Belgrad","Pasarofça"],
+    answer: 2
+  },
+  {
+    text: "1774'te imzalanan _____ Antlaşması ile Kırım bağımsız olmuş, Karadeniz Türk gölü olmaktan çıkmış ve Osmanlı ilk kez savaş tazminatı ödemiştir.",
+    options: ["Küçük Kaynarca","Yaş","Aynalıkavak"],
+    answer: 0
+  },
+  {
+    text: "III. Selim döneminde yapılan bütün yeniliklere verilen genel ad _____ Dönemi'dir.",
+    options: ["Lale","Nizam-ı Cedid","Tanzimat"],
+    answer: 1
+  },
+  {
+    text: "Pasarofça Antlaşması ile başlayıp Patrona Halil İsyanı ile sona eren döneme _____ Devri denir.",
+    options: ["Lale","Islahat","Tanzimat"],
+    answer: 0
+  }
+];
+
+let index = 0;
+let score = 0;
+let answered = false;
+
+const qText = document.getElementById('qText');
+const optDiv = document.getElementById('opt');
+const nextBtn = document.getElementById('nextBtn');
+
+function loadQuestion(){
+  answered = false;
+  const q = questions[index];
+  qText.textContent = "Soru " + (index+1) + ": " + q.text;
+  optDiv.innerHTML = "";
+  q.options.forEach((o,idx)=>{
+    const b = document.createElement('button');
+    b.textContent = o;
+    b.onclick = ()=>select(idx,b);
+    optDiv.appendChild(b);
+  });
+}
+
+function select(idx,btn){
+  if(answered) return;
+  answered = true;
+  const q = questions[index];
+  const buttons = optDiv.querySelectorAll('button');
+  buttons.forEach(b=>b.disabled=true);
+  if(idx === q.answer){
+    btn.classList.add('correct');
+    score++;
+  }else{
+    btn.classList.add('wrong');
+    buttons[q.answer].classList.add('correct');
+  }
+}
+
+nextBtn.onclick = function(){
+  if(index < questions.length-1){
+    index++;
+    loadQuestion();
+  }else{
+    finishGame();
+  }
+};
+
+function finishGame(){
+  const total = questions.length;
+  const pct = Math.round((score/total)*100);
+  let altin = "";
+  if(pct >= 90) altin = "10 altın kazandın!";
+  else if(pct >= 70) altin = "6 altın kazandın!";
+  else if(pct >= 50) altin = "4 altın kazandın!";
+  else altin = "Bu kez altın yok, tekrar dene!";
+
+  document.querySelector('.card').innerHTML = `
+    <h2>Oyun Bitti!</h2>
+    <p>Doğru sayın: <strong>${score}/${total}</strong></p>
+    <p>Puanın: <strong>${pct}</strong></p>
+    <p><strong>${altin}</strong></p>
+  `;
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
